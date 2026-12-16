@@ -2,11 +2,7 @@
 /LastEdge Trading Engine/
 /LastEdge Strategy Lab/
 /LastEdge App/
-/LastEdge-Private-Strategies/
 /tmp_pytest/
-
-# ── Local Agent Rules & Specs (Conservado localmente, no versionar) ───────────
-AGENTS.md
 
 # ── Credenciales y datos sensibles ───────────────────────────────────────────
 .env
@@ -85,8 +81,6 @@ tree*.txt
 top_level_dirs.txt
 
 *.png
-!mobile-app/**/*.png
-!mobile-app/**/*.webp
 !images/*.png
 !branding/**
 !docs/**/*.png
@@ -121,7 +115,6 @@ dashboard_tunnel.py
 ssh_tunnel.py
 
 # -- Estrategias & Parametros Privados --
-strategies/private/
 *.private.py
 *.private.json
 strategy_params.private.json

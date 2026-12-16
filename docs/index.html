@@ -468,9 +468,6 @@
           <a href="https://t.me/LastEdgeJournal" target="_blank" rel="noopener noreferrer" class="btn btn-green" id="btn-journal">
             📢 Public Trading Journal
           </a>
-          <a href="https://t.me/imlast999" target="_blank" rel="noopener noreferrer" class="btn btn-dark" id="btn-vip">
-            💎 Founder VIP Club
-          </a>
           <a href="privacy.html" class="btn btn-dark" id="btn-privacy">
             🔒 Privacy Policy
           </a>
@@ -577,27 +574,6 @@
         </div>
       </div>
 
-      <!-- VIP SIGNALS & PRIVATE VAULT (SPAN 6) -->
-      <div class="bento-card col-6">
-        <div class="card-label purple">
-          <span>💎</span>
-          <span id="vip-label">Institutional Signals Broadcast</span>
-        </div>
-        <div class="card-title" id="vip-title">Dual VIP Real-Time Replication</div>
-        <div class="card-desc" id="vip-desc">
-          Immediate replication of algorithmic orders from MT5 to the private VIP Telegram channel and founder direct chat, 
-          standardized in institutional English with full entry, stop, and take-profit parameters.
-        </div>
-        <div class="hero-actions" style="margin-top: auto;">
-          <a href="https://t.me/LastEdgeJournal" target="_blank" rel="noopener noreferrer" class="btn btn-green">
-            Join Telegram Journal
-          </a>
-          <a href="https://t.me/imlast999" target="_blank" rel="noopener noreferrer" class="btn btn-dark">
-            Direct VIP Inquiries
-          </a>
-        </div>
-      </div>
-
       <!-- FEATURE GRAPHIC SHOWCASE (SPAN 12) -->
       <div class="bento-card col-12 banner-card">
         <img src="assets/feature-graphic.png" alt="LastEdge Terminal Graphic">
@@ -610,7 +586,6 @@
       <div class="footer-links">
         <a href="privacy.html" id="foot-privacy">Privacy Policy</a>
         <a href="https://t.me/LastEdgeJournal" target="_blank" rel="noopener noreferrer">Trading Journal</a>
-        <a href="https://t.me/imlast999" target="_blank" rel="noopener noreferrer">Founder VIP Contact</a>
         <a href="https://github.com/imlast999/LastEdge" target="_blank" rel="noopener noreferrer">GitHub Ecosystem</a>
       </div>
       <p id="foot-copy">&copy; 2026 LastEdge Quantitative Trading Ecosystem. All rights reserved.</p>
@@ -629,7 +604,6 @@
         heroTitle: 'High-Conviction <span>Execution & Risk</span> Intelligence',
         heroDesc: "Institutional algorithmic architecture connecting MetaTrader 5 (MT5) with sub-second execution, Risk Engine v2 surveillance, and multi-factor quantitative alpha models.",
         btnJournal: "📢 Public Trading Journal",
-        btnVip: "💎 Founder VIP Club",
         btnPrivacy: "🔒 Privacy Policy",
         kpiLabel: "Telemetry & Core Health",
         kpiTitle: "236 / 236 Tests",
@@ -646,9 +620,6 @@
         chartLabel: "Visual Execution Engine",
         chartTitle: "TradingView-Style Dark Charting",
         chartDesc: "Automated generation of high-definition dark mode (#090d16) candlestick charts with left-aligned price badges, Break-Even alignment, and TradingView forward Risk/Reward projection boxes.",
-        vipLabel: "Institutional Signals Broadcast",
-        vipTitle: "Dual VIP Real-Time Replication",
-        vipDesc: "Immediate replication of algorithmic orders from MT5 to the private VIP Telegram channel and founder direct chat, standardized in institutional English with full entry, stop, and take-profit parameters.",
         footPrivacy: "Privacy Policy",
         footCopy: "© 2026 LastEdge Quantitative Trading Ecosystem. All rights reserved.",
         footDisc: "LastEdge is technical software for quantitative analysis and algorithmic execution telemetry. LastEdge is not a broker, investment advisor, or regulated banking institution. Trading financial instruments carries capital risk."
@@ -659,7 +630,6 @@
         heroTitle: 'Inteligencia de <span>Ejecución & Riesgo</span> Cuantitativo',
         heroDesc: "Arquitectura algorítmica institucional que conecta MetaTrader 5 (MT5) con ejecución sub-segundo, vigilancia de Risk Engine v2 y modelos quant con confirmación multifactorial.",
         btnJournal: "📢 Trading Journal Público",
-        btnVip: "💎 Club de Señales VIP",
         btnPrivacy: "🔒 Política de Privacidad",
         kpiLabel: "Telemetría & Salud del Motor",
         kpiTitle: "236 / 236 Tests Superados",
@@ -676,9 +646,6 @@
         chartLabel: "Motor Técnico Visual",
         chartTitle: "Gráficos Oscuros Estilo TradingView",
         chartDesc: "Generación automática de gráficos de velas en modo oscuro (#090d16) con etiquetas en el flanco izquierdo, colocación contigua en Break-Even y recuadro de proyección R:R.",
-        vipLabel: "Retransmisión de Señales Institucionales",
-        vipTitle: "Retransmisión Dual VIP en Tiempo Real",
-        vipDesc: "Replicación inmediata de órdenes algorítmicas de MT5 al canal privado VIP de Telegram y chat del fundador, estandarizadas en inglés institucional con parámetros completos de gestión.",
         footPrivacy: "Política de Privacidad",
         footCopy: "© 2026 Ecosistema de Trading Cuantitativo LastEdge. Todos los derechos reservados.",
         footDisc: "LastEdge es un software técnico de análisis cuantitativo y visor de telemetría algorítmica. LastEdge no es un broker ni una entidad de asesoramiento financiero. Operar en mercados conlleva riesgo de capital."
@@ -692,7 +659,6 @@
       document.getElementById('hero-title').innerHTML = data.heroTitle;
       document.getElementById('hero-desc').textContent = data.heroDesc;
       document.getElementById('btn-journal').textContent = data.btnJournal;
-      document.getElementById('btn-vip').textContent = data.btnVip;
       document.getElementById('btn-privacy').textContent = data.btnPrivacy;
       document.getElementById('kpi-label').textContent = data.kpiLabel;
       document.getElementById('kpi-title').textContent = data.kpiTitle;
@@ -709,9 +675,6 @@
       document.getElementById('chart-label').textContent = data.chartLabel;
       document.getElementById('chart-title').textContent = data.chartTitle;
       document.getElementById('chart-desc').textContent = data.chartDesc;
-      document.getElementById('vip-label').textContent = data.vipLabel;
-      document.getElementById('vip-title').textContent = data.vipTitle;
-      document.getElementById('vip-desc').textContent = data.vipDesc;
       document.getElementById('foot-privacy').textContent = data.footPrivacy;
       document.getElementById('foot-copy').textContent = data.footCopy;
       document.getElementById('foot-disc').textContent = data.footDisc;

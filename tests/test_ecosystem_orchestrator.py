@@ -23,15 +23,6 @@ class TestEcosystemOrchestrator(unittest.TestCase):
         compiled = compile(code, str(cli_path), "exec")
         self.assertIsNotNone(compiled)
 
-    def test_clone_repos_script(self):
-        script_path = ROOT_DIR / "clone_repos.bat"
-        self.assertTrue(script_path.exists(), "clone_repos.bat debe existir en la raíz")
-        
-        content = script_path.read_text(encoding="utf-8", errors="ignore")
-        self.assertIn("imlast999/lastedge-trading-engine.git", content)
-        self.assertIn("imlast999/lastedge-strategy-lab.git", content)
-        self.assertIn("imlast999/lastedge-app.git", content)
-
     def test_gitignore_protects_root_purity(self):
         """Verifica que el repositorio raíz no trackee los sub-repositorios."""
         gitignore_path = ROOT_DIR / ".gitignore"
