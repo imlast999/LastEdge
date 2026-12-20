@@ -1,22 +1,17 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""
-LastEdge — Ecosystem Interactive Mini CLI (cli.py)
-Controlador para desarrollo y testing local del ecosistema de 3 repositorios.
-No trackeado en Git (ignorado por .gitignore).
-"""
+"""LastEdge — Ecosystem Interactive Mini CLI (cli.py)."""
 
 from __future__ import annotations
 
+import json
 import os
+import subprocess
 import sys
 import time
-import subprocess
 import urllib.request
-import json
 from pathlib import Path
 
-# Force UTF-8 on Windows console
 if hasattr(sys.stdout, "reconfigure"):
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -25,11 +20,28 @@ if hasattr(sys.stdout, "reconfigure"):
         pass
 
 ROOT_DIR = Path(__file__).parent.resolve()
-ENGINE_DIR = ROOT_DIR / "LastEdge Trading Engine"
-LAB_DIR = ROOT_DIR / "LastEdge Strategy Lab"
-APP_DIR = ROOT_DIR / "LastEdge App"
 
-# Windows color support
+
+def _resolve_dir(primary: str, legacy: str) -> Path:
+    p = ROOT_DIR / primary
+    return p if p.exists() else (ROOT_DIR / legacy)
+
+
+ENGINE_DIR = _resolve_dir("engine", "LastEdge Trading Engine")
+LAB_DIR = _resolve_dir("lab", "LastEdge Strategy Lab")
+APP_DIR = _resolve_dir("app", "LastEdge App")
+
+
+def _python_exe() -> str:
+    venv_win = ROOT_DIR / ".venv" / "Scripts" / "python.exe"
+    venv_nix = ROOT_DIR / ".venv" / "bin" / "python"
+    if venv_win.exists():
+        return str(venv_win)
+    if venv_nix.exists():
+        return str(venv_nix)
+    return sys.executable or "python"
+
+
 os.system("")
 
 CYAN = "\033[96m"
@@ -48,6 +60,7 @@ def clear_screen():
 def get_lan_ip() -> str:
     try:
         import socket
+
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         s.connect(("8.8.8.8", 80))
         ip = s.getsockname()[0]
@@ -60,210 +73,161 @@ def get_lan_ip() -> str:
 def print_banner():
     clear_screen()
     print(f"{CYAN}{BOLD}{'=' * 75}{RESET}")
-    print(f"{CYAN}{BOLD}       🚀 LASTEDGE QUANTITATIVE TRADING PLATFORM — MINI CLI{RESET}")
+    print(f"{CYAN}{BOLD}       LASTEDGE QUANTITATIVE TRADING SUITE — INTERACTIVE LAUNCHER{RESET}")
     print(f"{CYAN}{BOLD}{'=' * 75}{RESET}\n")
-    print(f" {BOLD}--- [ EJECUCIÓN DE SERVICIOS ] ---{RESET}")
-    print(f"  [{GREEN}1{RESET}] Iniciar Trading Engine (Puerto 8081 — REST API & AutoSignals)")
-    print(f"  [{GREEN}2{RESET}] Iniciar Web Dashboard (Puerto 8080 — LastEdge App)")
-    print(f"  [{GREEN}3{RESET}] Iniciar Strategy Lab (Puerto 8082 — API Investigación)")
-    print(f"  [{GREEN}4{RESET}] Iniciar Ecosistema Completo ({BOLD}Engine + Dashboard + Strategy Lab{RESET})\n")
-    print(f" {BOLD}--- [ AUDITORÍAS Y CONTROL PRE-PRODUCCIÓN ] ---{RESET}")
-    print(f"  [{YELLOW}5{RESET}] Go-Live Checklist Audit (17 Controles P5.1)")
-    print(f"  [{YELLOW}6{RESET}] Certificación de Bróker & Latencia MT5 (P5.4)")
-    print(f"  [{YELLOW}7{RESET}] Verificación Automatizada de 11 Subsistemas (P5.2)")
-    print(f"  [{YELLOW}8{RESET}] Verificación de Estabilidad a Largo Plazo (P5.3)\n")
-    print(f" {BOLD}--- [ TESTEOS RÁPIDOS & DIAGNÓSTICO ] ---{RESET}")
-    print(f"  [{CYAN}9{RESET}] Test de Conectividad Rápida (Health Checks 8081, 8080, 8082)")
-    print(f" [{CYAN}10{RESET}] Ejecutar Suite de Tests Unitarios (Engine, Lab, App)")
-    print(f" [{RED}11{RESET}] Detener Todos los Servicios (Liberar puertos 8080, 8081, 8082)")
-    print(f" [{CYAN}12{RESET}] Sincronizar / Clonar Repositorios (git clone / git pull ecosistema)\n")
-    print(f"  [{GRAY}0{RESET}] Salir")
+    print(f" {BOLD}--- [ START SERVICES ] ---{RESET}")
+    print(f"  [{GREEN}1{RESET}] Start Trading Engine (Port 8081 — REST API & Execution)")
+    print(f"  [{GREEN}2{RESET}] Start Web Dashboard & Bots (Port 8080 — LastEdge App)")
+    print(f"  [{GREEN}3{RESET}] Start Strategy Lab API (Port 8082 — Research Tracker)")
+    print(f"  [{GREEN}4{RESET}] Start Full Suite ({BOLD}Engine + Web Dashboard + Strategy Lab{RESET})\n")
+    print(f" {BOLD}--- [ DIAGNOSTICS & MAINTENANCE ] ---{RESET}")
+    print(f"  [{CYAN}5{RESET}] Health Check (Ports 8081, 8080, 8082)")
+    print(f"  [{CYAN}6{RESET}] Run Unit Test Suites (Engine, Lab, App)")
+    print(f"  [{RED}7{RESET}] Stop All Services (Free ports 8080, 8081, 8082)")
+    print(f"  [{CYAN}8{RESET}] Clone / Sync Suite Repositories (clone_repos.bat)")
+    print(f"  [{YELLOW}9{RESET}] Verify Installation (install.ps1 -Check)\n")
+    print(f"  [{GRAY}0{RESET}] Exit")
     print(f"{CYAN}{'=' * 75}{RESET}")
 
 
-def launch_in_window(title: str, cwd: Path, command: str):
+def launch_in_window(title: str, cwd: Path, args: str):
+    if not cwd.exists():
+        print(f"{RED}[!] Folder not found: {cwd}{RESET}")
+        return
+    py = _python_exe()
     safe_title = title.replace("(", "").replace(")", "").replace(":", "-").strip()
-    # Inyectar python -u para unbuffered streaming
-    cmd_formatted = command
-    if command.startswith("python "):
-        cmd_formatted = "python -u -X utf8 " + command[7:]
-    
-    cmd_str = f"title {safe_title} & {cmd_formatted}"
-    flags = subprocess.CREATE_NEW_CONSOLE if os.name == "nt" else 0
     env = os.environ.copy()
     env["PYTHONUNBUFFERED"] = "1"
     env["PYTHONIOENCODING"] = "utf-8"
-    subprocess.Popen(["cmd.exe", "/k", cmd_str], cwd=str(cwd), creationflags=flags, env=env)
-
-
-def run_command_in_console(cwd: Path, command: list[str]):
-    print(f"\n{GRAY}Ejecutando en: {cwd}{RESET}")
-    print(f"{GRAY}Comando: {' '.join(command)}{RESET}\n")
-    subprocess.run(command, cwd=cwd)
+    if os.name == "nt":
+        cmd_str = f'title {safe_title} & "{py}" -u -X utf8 {args}'
+        subprocess.Popen(["cmd.exe", "/k", cmd_str], cwd=str(cwd), creationflags=subprocess.CREATE_NEW_CONSOLE, env=env)
+    else:
+        subprocess.Popen([py, "-u", "-X", "utf8", *args.split()], cwd=str(cwd), env=env)
 
 
 def check_health_endpoints():
-    print(f"\n{BOLD}Sondeando servicios del ecosistema...{RESET}\n")
+    print(f"\n{BOLD}Checking LastEdge ecosystem services...{RESET}\n")
     endpoints = [
-        ("Trading Engine (:8081)", "http://127.0.0.1:8081/api/health", "http://localhost:8081/api/health"),
-        ("Web Dashboard (:8080)", "http://127.0.0.1:8080/api/health", "http://localhost:8080/api/health"),
-        ("Strategy Lab (:8082)", "http://127.0.0.1:8082/api/health", "http://localhost:8082/api/health"),
+        ("Trading Engine (:8081)", "http://127.0.0.1:8081/api/health"),
+        ("Web Dashboard (:8080)", "http://127.0.0.1:8080/api/health"),
+        ("Strategy Lab (:8082)", "http://127.0.0.1:8082/api/health"),
     ]
-
-    for name, url_ip, url_host in endpoints:
-        success = False
-        last_error = None
-
-        for target_url in (url_ip, url_host):
-            try:
-                req = urllib.request.Request(target_url, headers={"User-Agent": "LastEdgeCLI/1.0"})
-                with urllib.request.urlopen(req, timeout=4.0) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-                    status = f"{GREEN}[ONLINE — HTTP {resp.status}]{RESET}"
-                    details = f"service: {data.get('service', 'ok')}"
-                    print(f"  {name:26} : {status} ({details})")
-                    success = True
-                    break
-            except Exception as e:
-                last_error = e
-
-        if not success:
-            err_msg = str(last_error) if last_error else "sin respuesta"
-            print(f"  {name:26} : {RED}[OFFLINE]{RESET} ({err_msg})")
+    for name, url in endpoints:
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "LastEdgeCLI/1.0"})
+            with urllib.request.urlopen(req, timeout=4.0) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                print(f"  {name:26} : {GREEN}[ONLINE — HTTP {resp.status}]{RESET} ({data.get('service', 'ok')})")
+        except Exception as e:
+            print(f"  {name:26} : {RED}[OFFLINE]{RESET} ({e})")
 
 
 def stop_services():
-    print(f"\n{BOLD}{YELLOW}Deteniendo servicios en puertos 8080, 8081 y 8082...{RESET}")
+    print(f"\n{BOLD}{YELLOW}Stopping services on ports 8080, 8081, and 8082...{RESET}")
     ports = [8080, 8081, 8082]
     stopped = 0
-
     if os.name == "nt":
         for p in ports:
             try:
-                out = subprocess.check_output(
-                    f"netstat -ano | findstr :{p}", shell=True, stderr=subprocess.DEVNULL
-                ).decode("utf-8")
-                pids = set()
-                for line in out.strip().split("\n"):
-                    parts = line.strip().split()
-                    if len(parts) >= 5 and f":{p}" in parts[1]:
-                        pids.add(parts[-1])
-
+                out = subprocess.check_output(f"netstat -ano | findstr :{p}", shell=True, stderr=subprocess.DEVNULL).decode("utf-8")
+                pids = {line.strip().split()[-1] for line in out.strip().splitlines() if len(line.strip().split()) >= 5 and f":{p}" in line.strip().split()[1]}
                 for pid in pids:
                     subprocess.run(f"taskkill /PID {pid} /F", shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                    print(f"  {GREEN}✓{RESET} Proceso {pid} en puerto {p} detenido.")
+                    print(f"  {GREEN}✓{RESET} Stopped PID {pid} on port {p}.")
                     stopped += 1
             except Exception:
-                print(f"  {GRAY}• Puerto {p} ya estaba libre.{RESET}")
+                print(f"  {GRAY}• Port {p} is already free.{RESET}")
     else:
-        print("Operación solo soportada en Windows.")
-
-    print(f"\n{GREEN}Listo. {stopped} proceso(s) detenidos.{RESET}")
+        print("Stop-by-port helper is Windows-only.")
+    print(f"\n{GREEN}Done. {stopped} process(es) stopped.{RESET}")
 
 
 def main():
     if not sys.stdin.isatty():
         sys.exit(0)
+    py = _python_exe()
     while True:
         try:
             print_banner()
-            choice = input(f" {BOLD}Selecciona una opción [0-11]: {RESET}").strip()
+            choice = input(f" {BOLD}Select an option [0-9]: {RESET}").strip()
 
             if choice == "1":
-                print(f"\n{GREEN}[+] Iniciando Trading Engine en ventana separada...{RESET}")
-                launch_in_window("LastEdge Trading Engine (:8081)", ENGINE_DIR, "python main.py")
+                print(f"\n{GREEN}[+] Starting Trading Engine in a new window...{RESET}")
+                launch_in_window("LastEdge Trading Engine (:8081)", ENGINE_DIR, "main.py")
                 time.sleep(1)
 
             elif choice == "2":
-                print(f"\n{GREEN}[+] Iniciando Web Dashboard & Mobile Gateway en ventana separada...{RESET}")
-                launch_in_window("LastEdge Web Dashboard (:8080)", APP_DIR, "python main.py")
+                print(f"\n{GREEN}[+] Starting Web Dashboard & Bots in a new window...{RESET}")
+                launch_in_window("LastEdge Web Dashboard (:8080)", APP_DIR, "main.py")
                 lan_ip = get_lan_ip()
-                print(f"  {GREEN}✓ Dashboard Local:{RESET}   http://localhost:8080")
-                print(f"  {GREEN}✓ Gateway App Móvil:{RESET} http://{lan_ip}:8080\n")
+                print(f"  {GREEN}✓ Local Dashboard:{RESET} http://localhost:8080")
+                print(f"  {GREEN}✓ Mobile Gateway:{RESET}  http://{lan_ip}:8080\n")
                 time.sleep(1)
 
             elif choice == "3":
-                print(f"\n{GREEN}[+] Iniciando Strategy Lab en ventana separada...{RESET}")
-                launch_in_window("LastEdge Strategy Lab (:8082)", LAB_DIR, "python -m services.api_server 8082")
+                print(f"\n{GREEN}[+] Starting Strategy Lab API in a new window...{RESET}")
+                launch_in_window("LastEdge Strategy Lab (:8082)", LAB_DIR, "-m services.api_server 8082")
                 time.sleep(1)
 
             elif choice == "4":
-                print(f"\n{GREEN}[+] Lanzando los 3 repositorios en consolas dedicadas...{RESET}")
-                launch_in_window("LastEdge Trading Engine (:8081)", ENGINE_DIR, "python main.py")
-                launch_in_window("LastEdge Strategy Lab (:8082)", LAB_DIR, "python -m services.api_server 8082")
-                launch_in_window("LastEdge Web Dashboard (:8080)", APP_DIR, "python main.py")
+                print(f"\n{GREEN}[+] Starting full LastEdge suite...{RESET}")
+                launch_in_window("LastEdge Trading Engine (:8081)", ENGINE_DIR, "main.py")
+                launch_in_window("LastEdge Strategy Lab (:8082)", LAB_DIR, "-m services.api_server 8082")
+                launch_in_window("LastEdge Web Dashboard (:8080)", APP_DIR, "main.py")
                 lan_ip = get_lan_ip()
-                print(f"\n  {GREEN}✓ Trading Engine:{RESET}              http://localhost:8081")
-                print(f"  {GREEN}✓ Web Dashboard & Mobile Gateway:{RESET} http://localhost:8080 (LAN: http://{lan_ip}:8080)")
-                print(f"  {GREEN}✓ Strategy Lab:{RESET}                http://localhost:8082\n")
-                input(f"{GRAY}Presiona Enter para volver al menú...{RESET}")
+                print(f"\n  {GREEN}✓ Trading Engine:{RESET}  http://localhost:8081")
+                print(f"  {GREEN}✓ Web Dashboard:{RESET}   http://localhost:8080 (LAN: http://{lan_ip}:8080)")
+                print(f"  {GREEN}✓ Strategy Lab:{RESET}    http://localhost:8082\n")
+                input(f"{GRAY}Press Enter to return to menu...{RESET}")
 
             elif choice == "5":
                 clear_screen()
-                print(f"{CYAN}{BOLD}[+] Ejecutando Go-Live Checklist Audit (P5.1)...{RESET}\n")
-                run_command_in_console(ENGINE_DIR, ["python", "-X", "utf8", "run_go_live_checklist.py"])
-                input(f"\n{GRAY}Presiona Enter para volver al menú...{RESET}")
+                print_banner()
+                check_health_endpoints()
+                input(f"\n{GRAY}Press Enter to return to menu...{RESET}")
 
             elif choice == "6":
                 clear_screen()
-                print(f"{CYAN}{BOLD}[+] Ejecutando Certificación de Bróker & Latencia (P5.4)...{RESET}\n")
-                run_command_in_console(ENGINE_DIR, ["python", "-X", "utf8", "run_broker_certification.py"])
-                input(f"\n{GRAY}Presiona Enter para volver al menú...{RESET}")
+                print(f"{CYAN}{BOLD}[+] Running unit test suites...{RESET}\n")
+                for label, d in (("Engine", ENGINE_DIR), ("Lab", LAB_DIR), ("App", APP_DIR)):
+                    if d.exists():
+                        print(f"{BOLD}--- {label} ---{RESET}")
+                        subprocess.run([py, "-m", "pytest", "-q", "tests"], cwd=d)
+                input(f"\n{GRAY}Press Enter to return to menu...{RESET}")
 
             elif choice == "7":
                 clear_screen()
-                print(f"{CYAN}{BOLD}[+] Ejecutando Verificación de Subsistemas (P5.2)...{RESET}\n")
-                run_command_in_console(ENGINE_DIR, ["python", "-X", "utf8", "run_production_verifier.py"])
-                input(f"\n{GRAY}Presiona Enter para volver al menú...{RESET}")
-
-            elif choice == "8":
-                clear_screen()
-                print(f"{CYAN}{BOLD}[+] Ejecutando Verificación de Estabilidad (P5.3)...{RESET}\n")
-                run_command_in_console(ENGINE_DIR, ["python", "-X", "utf8", "run_stability_verification.py"])
-                input(f"\n{GRAY}Presiona Enter para volver al menú...{RESET}")
-
-            elif choice == "9":
-                clear_screen()
-                print_banner()
-                check_health_endpoints()
-                input(f"\n{GRAY}Presiona Enter para volver al menú...{RESET}")
-
-            elif choice == "10":
-                clear_screen()
-                print(f"{CYAN}{BOLD}[+] Ejecutando suite de tests unitarios del ecosistema...{RESET}\n")
-                print(f"{BOLD}--- [1/3] Tests en LastEdge Trading Engine ---{RESET}")
-                subprocess.run(["python", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"], cwd=ENGINE_DIR)
-                print(f"\n{BOLD}--- [2/3] Tests en LastEdge Strategy Lab ---{RESET}")
-                subprocess.run(["python", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"], cwd=LAB_DIR)
-                print(f"\n{BOLD}--- [3/3] Tests en LastEdge App ---{RESET}")
-                subprocess.run(["python", "-m", "unittest", "discover", "-s", "tests", "-p", "test_*.py"], cwd=APP_DIR)
-                input(f"\n{GRAY}Presiona Enter para volver al menú...{RESET}")
-
-            elif choice == "11":
-                clear_screen()
                 print_banner()
                 stop_services()
-                input(f"\n{GRAY}Presiona Enter para volver al menú...{RESET}")
+                input(f"\n{GRAY}Press Enter to return to menu...{RESET}")
 
-            elif choice == "12":
+            elif choice == "8":
                 clear_screen()
                 bat_path = ROOT_DIR / "clone_repos.bat"
                 if bat_path.exists():
                     subprocess.run(["cmd.exe", "/c", str(bat_path)], cwd=ROOT_DIR)
                 else:
-                    print(f"{RED}[!] No se encontró clone_repos.bat en {ROOT_DIR}{RESET}")
-                input(f"\n{GRAY}Presiona Enter para volver al menú...{RESET}")
+                    print(f"{RED}[!] clone_repos.bat not found in {ROOT_DIR}{RESET}")
+                input(f"\n{GRAY}Press Enter to return to menu...{RESET}")
+
+            elif choice == "9":
+                clear_screen()
+                ps1 = ROOT_DIR / "install.ps1"
+                if ps1.exists():
+                    subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ps1), "-Check"], cwd=ROOT_DIR)
+                input(f"\n{GRAY}Press Enter to return to menu...{RESET}")
 
             elif choice == "0":
-                print(f"\n{GREEN}👋 ¡Hasta pronto! Buen trading.{RESET}\n")
+                print(f"\n{GREEN}Goodbye!{RESET}\n")
                 sys.exit(0)
 
             else:
-                print(f"\n{RED}[!] Opción '{choice}' no válida.{RESET}")
+                print(f"\n{RED}[!] Invalid option '{choice}'.{RESET}")
                 time.sleep(1)
 
         except KeyboardInterrupt:
-            print(f"\n\n{YELLOW}Interrupción detectada. Saliendo del CLI...{RESET}")
+            print(f"\n\n{YELLOW}Interrupted. Exiting CLI...{RESET}")
             sys.exit(0)
 
 

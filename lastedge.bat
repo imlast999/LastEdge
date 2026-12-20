@@ -1,3 +1,7 @@
 @echo off
 chcp 65001 >nul
-python -X utf8 "%~dp0cli.py" %*
+if exist "%~dp0.venv\Scripts\python.exe" (
+    "%~dp0.venv\Scripts\python.exe" -X utf8 "%~dp0cli.py" %*
+) else (
+    python -X utf8 "%~dp0cli.py" %*
+)
