@@ -280,6 +280,29 @@
       font-size: 0.75rem;
       color: var(--text-muted);
     }
+    .social-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .social-icon-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.1rem;
+      height: 2.1rem;
+      border-radius: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .social-icon-link:hover {
+      background: #18181b;
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+    .social-icon-link svg { width: 15px; height: 15px; }
 
     @media (max-width: 640px) {
       .topbar { flex-wrap: wrap; }
@@ -553,7 +576,27 @@
 
     <footer>
       <span>&copy; 2026 LastEdge Quantitative Trading Ecosystem</span>
-      <a href="index.html" class="btn-ghost">← Back to overview</a>
+      <div class="social-row" aria-label="Contact &amp; Social links">
+        <a href="https://instagram.com/imlast999" target="_blank" rel="noopener noreferrer" class="social-icon-link" aria-label="Instagram (@imlast999)" title="Instagram · @imlast999">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+        </a>
+        <a href="https://t.me/imlast999" target="_blank" rel="noopener noreferrer" class="social-icon-link" aria-label="Telegram (@imlast999)" title="Telegram · @imlast999">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 2L11 13"></path>
+            <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
+          </svg>
+        </a>
+        <a href="https://x.com/imlast999" target="_blank" rel="noopener noreferrer" class="social-icon-link" aria-label="Twitter / X (@imlast999)" title="X (Twitter) · @imlast999">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+          </svg>
+        </a>
+        <a href="index.html" class="btn-ghost">← Back to overview</a>
+      </div>
     </footer>
   </div>
 
