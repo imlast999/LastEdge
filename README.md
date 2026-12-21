@@ -54,7 +54,7 @@ Research • Six Pillars Validation • MT5 / cTrader / Sim Execution • Risk E
 | 📱 **LastEdge App** | [**`imlast999/lastedge-app`**](https://github.com/imlast999/lastedge-app) | Web dashboard, Telegram/Discord bots, API gateway for the Google Play app | `:8080` |
 | 🌐 **LastEdge** *(this one)* | [**`imlast999/LastEdge`**](https://github.com/imlast999/LastEdge) | Umbrella: one-command installers (`install.sh` / `install.ps1`) | — |
 
-Each package ships **one free example strategy per pair** (`strategies/public/`) to demonstrate the strategy contract and test the system end to end, **not** trading advice.
+Each package ships **one free example strategy per pair** (`strategies/public/`) to demonstrate the strategy contract and test the system end to end, **not** trading advice. All three public example strategies are currently **REJECTED** under Six Pillars **2.1.0** on long UTC history (see the Strategy Lab README for reproducible numbers).
 
 > **Official Mobile App:** distributed only via Google Play —
 > **[LastEdge on Google Play](https://play.google.com/store/apps/details?id=com.lastedge.app)**.
@@ -77,6 +77,8 @@ git clone https://github.com/imlast999/lastedge-app.git app
 .\install.ps1                   # Windows PowerShell 5.1+        -NonInteractive for defaults
 ./install.sh --check            # validate an existing install (Windows: .\install.ps1 -Check)
 ```
+
+On Windows, optional convenience helpers (`clone_repos.bat`, `setup.bat`, and the interactive menu launcher `lastedge.bat` / `cli.py`) are also included alongside `install.ps1`.
 
 A single package can also be installed on its own: every package repository carries the same `install.sh` / `install.ps1`. The Strategy Lab carries its own pinned copy of the engine's decision code (`engine_compat/`), so it needs no Trading Engine checkout.
 
