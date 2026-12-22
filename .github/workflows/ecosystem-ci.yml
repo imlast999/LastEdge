@@ -46,11 +46,15 @@ jobs:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
         run: |
-          python scripts/notify_bots.py \
-            --event ci-failure \
-            --repo "${{ github.repository }}" \
-            --workflow "${{ github.workflow }} (Python ${{ matrix.python-version }})" \
-            --branch "${{ github.ref_name }}" \
-            --commit "${{ github.sha }}" \
-            --actor "${{ github.actor }}" \
-            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          if [ -f scripts/notify_bots.py ]; then
+            python scripts/notify_bots.py \
+              --event ci-failure \
+              --repo "${{ github.repository }}" \
+              --workflow "${{ github.workflow }} (Python ${{ matrix.python-version }})" \
+              --branch "${{ github.ref_name }}" \
+              --commit "${{ github.sha }}" \
+              --actor "${{ github.actor }}" \
+              --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          else
+            echo "scripts/notify_bots.py not present; skipping CI failure notification."
+          fi
